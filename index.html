@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ru">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<title>Запуск «Код реализации»</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, тёплое личное предложение подруге
+   IDEA фирменный буклет бренда «Код реализации» — тот же мир, что и в приложении
+   PICTURE телефоны с экранами мини-приложения в первом экране, галерея всех экранов ниже
+   COLOUR сливовый фон героя, тёплый светлый фон, приглушённое золото как акцент
+   TYPE Cormorant Garamond + Manrope
+   LAYOUT ноутбук: заголовок слева, два телефона справа; телефон: заголовок, телефоны, кнопки */
+/* цвета без light-dark(), чтобы работало и на iOS ниже 17.5 */
+:root{color-scheme:light;--plum:#4F2240;--plum2:#6D3459;--on:#FFF6FA;
+--bg:#FBF7F2;--bg2:#F3EBE1;--card:#FFFFFF;--ink:#2A1A23;--muted:#6E5A65;--line:#E6D8CB;--gold:#7E5F33;--goldf:#EFE2CC;--ok:#3D7A58}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17100F;--bg2:#211717;--card:#2A1E22;--ink:#F3E9EE;--muted:#BBA6B1;--line:#3A2A31;--gold:#D8B57F;--goldf:#3A2D22;--ok:#7DC49C}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17100F;--bg2:#211717;--card:#2A1E22;--ink:#F3E9EE;--muted:#BBA6B1;--line:#3A2A31;--gold:#D8B57F;--goldf:#3A2D22;--ok:#7DC49C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(32px,4.4vw,46px)}
+h3{font-size:24px}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(40px,6vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1160px;margin:0 auto}
+.alt{background:var(--bg2)}
+.lead{font-size:18px;color:var(--muted);max-width:62ch;margin-top:14px}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:28px}
+.num{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold);font-weight:700}
+.hero{background:linear-gradient(140deg,var(--plum),var(--plum2));color:var(--on);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(40px,6vw,72px))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(42px,6vw,68px)}
+.hero .lead{color:rgba(255,246,250,.82)}
+.kicker{color:#EBCF9F;font-weight:700;margin-bottom:14px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:14px;font-weight:700;text-decoration:none;min-height:48px}
+.btn-main{background:#F3DDB4;color:#3B1830}
+.btn-ghost{border:1.5px solid rgba(255,246,250,.5);color:var(--on)}
+.phones{position:relative;height:520px}
+.phones img{position:absolute;width:250px;border-radius:38px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.phones img:first-child{left:6%;top:24px;z-index:2}
+.phones img:last-child{right:4%;top:60px;transform:rotate(4deg);opacity:.95}
+.tldr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.tldr .card b{display:block;font-family:'Cormorant Garamond',serif;font-size:24px;line-height:1.15;margin-bottom:8px}
+.tldr .card p{color:var(--muted);font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:16px}
+.fig-n{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,3.6vw,46px);font-weight:700;line-height:1;color:var(--plum2);white-space:nowrap}
+:root[data-theme=dark] .fig-n{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fig-n{color:var(--gold)}}
+.fig-l{margin-top:10px;font-size:15px}
+.src{font-size:13px;color:var(--muted);margin-top:8px}
+.src a{color:var(--muted)}
+.note{margin-top:22px;padding:18px 20px;border-radius:14px;background:var(--goldf);font-size:16px}
+.rows{display:grid;gap:12px}
+.risk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;padding:18px 22px}
+.risk b{display:block;margin-bottom:4px}
+.risk .how{border-left:2px solid var(--gold);padding-left:18px}
+.risk .muted,.muted{color:var(--muted);font-size:15px}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.quote{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,3.4vw,38px);line-height:1.2;font-weight:600}
+.def{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px 18px;font-size:16px}
+.def dt{color:var(--muted);font-weight:600}
+.def dd{margin:0}
+.funnel{display:grid;gap:10px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 22px;border-radius:16px;color:var(--on);margin-inline:auto;width:100%}
+.stage b{display:block;font-size:17px}
+.stage span{font-size:14px;opacity:.85}
+.stage .price{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;white-space:nowrap}
+.gloss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.gloss b{color:var(--gold)}
+.gallery{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.shot{flex:0 0 220px;scroll-snap-align:start}
+.shot img{width:100%;border-radius:32px;display:block;box-shadow:0 14px 34px rgba(60,20,45,.18)}
+.shot p{font-size:14px;margin-top:10px}
+.shot p b{display:block;font-size:15px}
+.gal-nav{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.gal-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.proto-cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:26px;padding:22px 24px;border-radius:18px;background:linear-gradient(140deg,var(--plum),var(--plum2));color:var(--on)}
+.rub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.rub .rhythm{background:var(--goldf);border:0}
+@media(max-width:900px){.rub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.rub{grid-template-columns:minmax(0,1fr)}}
+.rub h3{font-size:22px}
+.rub .goal{color:var(--gold);font-weight:700;font-size:14px;margin:6px 0 10px}
+.rub ul{margin:0;padding-left:18px;font-size:15px}
+.rub li+li{margin-top:6px}
+.scroll{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--muted);font-size:14px}
+td:first-child{white-space:nowrap;font-weight:600}
+details{margin-top:20px}
+summary{cursor:pointer;font-weight:700;color:var(--gold)}
+.econ{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7em;gap:14px;align-items:center;font-size:15px}
+.bar .track{height:30px;background:var(--goldf);border-radius:8px;overflow:hidden}
+.bar .fill{height:100%;background:var(--plum2);border-radius:8px}
+.bar .v{text-align:right;font-weight:700;white-space:nowrap}
+.total{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:2px solid var(--ink);padding-top:14px;margin-top:6px;font-size:18px;font-weight:800}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;position:relative}
+.road .card{border-top:4px solid var(--gold)}
+.road .when{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700}
+.road .what{color:var(--gold);font-weight:700;margin:2px 0 10px}
+.road .res{margin-top:12px;font-weight:700;font-size:15px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.duo ul,.need ul{margin:10px 0 0;padding-left:20px}
+.duo li+li,.need li+li{margin-top:6px}
+.need{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.final{background:linear-gradient(140deg,var(--plum),var(--plum2));color:var(--on)}
+.final .lead{color:rgba(255,246,250,.82)}
+footer{font-size:13px;color:var(--muted);text-align:center}
+@media(max-width:900px){.hero .wrap,.pos{grid-template-columns:minmax(0,1fr)}.phones{height:440px;max-width:460px;width:100%;margin:0 auto}.phones img{width:210px}}
+@media(max-width:760px){.tldr,.gloss,.road,.duo,.need{grid-template-columns:minmax(0,1fr)}.risk{grid-template-columns:minmax(0,1fr);gap:12px}.risk .how{border-left:0;border-top:2px solid var(--gold);padding:12px 0 0}.bar{grid-template-columns:minmax(0,1fr) 6.5em}.bar .track{grid-column:1/-1;grid-row:2}}
+@media(max-width:480px){.phones{height:380px}.phones img{width:180px}.def{grid-template-columns:minmax(0,1fr);gap:2px}.def dd{margin-bottom:10px}.stage{padding:14px 16px}.stage .price{font-size:22px}}
+</style>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Для Лены от Ани</p>
+      <h1>Как запустить твою нумерологию с нуля</h1>
+      <p class="lead">Я изучила рынок, конкурентов и правила площадок и собрала план: о чём ты говоришь, как к тебе приходят клиенты и что они покупают. А ещё сделала прототип твоего мини-приложения в Telegram. Его можно потрогать прямо сейчас.</p>
+      <div class="btns">
+        <a class="btn btn-main" href="prototype/">Открыть прототип →</a>
+        <a class="btn btn-ghost" href="#plan">Читать план</a>
+      </div>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <img src="img/result.png" alt="">
+      <img src="img/energy.png" alt="">
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head"><h2>Коротко</h2></div>
+    <div class="tldr">
+      <div class="card"><b>Спрос есть, но рынок тесный</b><p>Люди платят за самопознание миллиарды рублей в год. Но «просто матрицу» сейчас бесплатно считают боты и нейросети.</p></div>
+      <div class="card"><b>Выигрывает узкая тема и живое лицо</b><p>Предлагаю нишу «деньги и реализация»: самая продающая тема, и в ней ты не «ещё один матричник».</p></div>
+      <div class="card"><b>Большая часть пути автоматизирована</b><p>Reels приводят людей, приложение дарит бесплатный разбор и мягко ведёт к покупке, а у тебя остаётся больше времени на консультации.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="plan">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">1</span><h2>Что происходит на рынке</h2><p class="lead">Чтобы не строить на ощущениях, я собрала цифры из открытых исследований 2025–2026 годов.</p></div>
+    <div class="figs">
+      <div class="card"><div class="fig-n">16,6 млрд ₽</div><p class="fig-l">потратили на онлайн-курсы по самопознанию и эзотерике за 11 месяцев 2025 года. Это 5-е место среди всех ниш GetCourse.</p><p class="src"><a href="https://getcourse.ru/magazine/analitika-po-nisham-getcourse-2025">GetCourse, 2025</a></p></div>
+      <div class="card"><div class="fig-n">33%</div><p class="fig-l">людей 18–24 лет обращались к эзотерике за последние 5 лет. Среди всех взрослых таких 22%. Аудитория молодеет.</p><p class="src"><a href="https://wciom.ru/analytical-reviews/analiticheskii-obzor/magija-reshenii-ehzotericheskie-praktiki-v-chastnoi-zhizni-i-biznese">ВЦИОМ, март 2026</a></p></div>
+      <div class="card"><div class="fig-n">24% и 4%</div><p class="fig-l">Столько людей находят специалиста по рекомендации знакомых и столько через площадки. Значит, отзывы и сарафан решают.</p><p class="src"><a href="https://wciom.ru/analytical-reviews/analiticheskii-obzor/magija-reshenii-ehzotericheskie-praktiki-v-chastnoi-zhizni-i-biznese">ВЦИОМ, март 2026</a></p></div>
+      <div class="card"><div class="fig-n">−21…−38%</div><p class="fig-l">Настолько упал трафик эзотерических сайтов за год. Массовое любопытство остывает, остаются те, кто готов платить за глубину.</p><p class="src"><a href="https://www.mentoday.ru/entertainment/news/10-03-2026/konec-magicheskogo-buma-pochemu-v-rossii-padaet-spros-na-uslugi-ezoterikov-i-astrologov/">Т2, Билайн, 2025–2026</a></p></div>
+    </div>
+    <p class="note"><b>Кто покупает:</b> чаще всего женщины 25–45 лет из больших городов с доходом выше среднего. <b>Почём:</b> консультация у начинающих стоит 2–6 тыс. ₽, у опытных 8–22 тыс. ₽, PDF-разборы — 300–1 600 ₽. <b>Когда:</b> пик спроса приходится на декабрь–январь, все хотят прогноз на год.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">2</span><h2>Честно о трудностях</h2><p class="lead">Лучше знать их заранее. На каждую у нас есть ответ.</p></div>
+    <div class="rows">
+      <div class="card risk"><div><b>Бесплатные калькуляторы и нейросети</b><span class="muted">Расчёт матрицы есть у десятков ботов и сайтов.</span></div><div class="how">Бесплатный расчёт мы используем как подарок, а продаём толкование, план действий и тебя: голос, разборы, живую консультацию.</div></div>
+      <div class="card risk"><div><b>Реклама в Instagram запрещена</b><span class="muted">С сентября 2025 за неё штрафуют.</span></div><div class="how">Растём только на органике: Reels и механика «напиши слово в комментариях». Это бесплатно и законно.</div></div>
+      <div class="card risk"><div><b>Telegram то замедляют, то блокируют</b><span class="muted">А с 2027 года могут штрафовать за рекламу в нём.</span></div><div class="how">Собираем телефоны уже на бесплатном разборе и дублируем канал в VK. Связь с клиентами не потеряем.</div></div>
+      <div class="card risk"><div><b>Правила оплаты в Telegram</b><span class="muted">Цифровые товары в ботах продаются только за Stars.</span></div><div class="how">Даём два способа: Stars прямо в Telegram или картой на сайте. Консультация оплачивается картой.</div></div>
+      <div class="card risk"><div><b>Законы про эзотерику</b><span class="muted">Запрет рекламы в 2026 году не приняли, но тема может вернуться.</span></div><div class="how">Говорим «самопознание и план», а не «гарантирую деньги». В каждом продукте есть пометка об информационном характере.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap pos">
+    <div>
+      <div class="sec-head"><span class="num">3</span><h2>Кто ты для клиентов</h2></div>
+      <p class="quote">«Я помогаю женщинам увидеть по дате рождения, где их деньги и в чём их сила, и составить понятный план, куда расти».</p>
+    </div>
+    <dl class="def card">
+      <dt>Рабочее имя</dt><dd>«Код реализации». Можно поменять, вместе придумаем финальное.</dd>
+      <dt>Для кого</dt><dd>Женщины 28–45 лет, которые застряли в работе, вышли из декрета или хотят сменить сферу.</dd>
+      <dt>Их запрос</dt><dd>«Работаю много, а денег и радости нет», «не понимаю, чем хочу заниматься».</dd>
+      <dt>Тон</dt><dd>Тёплый, спокойный, конкретный. Без мистики и запугивания.</dd>
+      <dt>Отличие</dt><dd>Твоё лицо внутри продукта, открытые цены и план действий в каждом разборе.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">4</span><h2>Путь клиента: от Reels до консультации</h2><p class="lead">Сначала человек получает пользу бесплатно, потом делает небольшую покупку, а когда начинает доверять, приходит на консультацию.</p></div>
+    <div class="funnel" id="funnel"></div>
+    <div class="gloss">
+      <div class="card"><b>Лид-магнит</b><p class="muted">Бесплатный подарок за подписку: денежный код или совместимость.</p></div>
+      <div class="card"><b>Трипвайр</b><p class="muted">Первая недорогая покупка, чтобы попробовать и начать доверять: разбор за 690 ₽.</p></div>
+      <div class="card"><b>Флагман</b><p class="muted">Главный продукт и основной доход: консультация, а потом курс.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">5</span><h2>Твоё мини-приложение</h2><p class="lead">Так оно будет выглядеть в Telegram. Это прототип: расчёт матрицы в нём настоящий, а оплата и запись пока изображены для наглядности.</p></div>
+    <div class="gallery" id="gallery"></div>
+    <div class="gal-nav"><button type="button" id="gPrev" aria-label="Назад">‹</button><button type="button" id="gNext" aria-label="Вперёд">›</button><span class="muted">листай экраны</span></div>
+    <div class="proto-cta">
+      <div><h3>Попробуй сама</h3><p style="opacity:.85">Введи свою дату рождения и пройди весь путь: от расчёта до записи на консультацию.</p></div>
+      <a class="btn btn-main" href="prototype/">Открыть прототип →</a>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">6</span><h2>О чём ты рассказываешь</h2><p class="lead">Пять рубрик для Reels, сторис и Telegram-канала. Сценарии и съёмку я помогу подготовить, монтаж тоже беру на себя, если нужно.</p></div>
+    <div class="rub" id="rubrics"></div>
+    <details>
+      <summary>Сетка публикаций на первые 2 недели</summary>
+      <div class="scroll"><table><thead><tr><th>День</th><th>Reels / VK Клипы</th><th>Telegram-канал</th></tr></thead><tbody id="grid"></tbody></table></div>
+    </details>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">7</span><h2>Сколько это может приносить</h2><p class="lead">Пример расчёта на каждую 1 000 человек, получивших бесплатный разбор. Конверсии здесь мои допущения, реальные цифры увидим после первого месяца.</p></div>
+    <div class="econ" id="econ"></div>
+    <div class="total"><span>Итого с 1 000 человек</span><span id="econTotal"></span></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">8</span><h2>План на три месяца</h2><p class="lead">Сезон «прогнозов на год» начинается прямо сейчас, поэтому стартуем вручную и не ждём приложения.</p></div>
+    <div class="road">
+      <div class="card"><div class="when">Декабрь</div><div class="what">Быстрый старт вручную</div><p>Оформляем Instagram и Telegram-канал, запускаем Reels и серию «Прогноз на 2027». Разборы делаешь ты в PDF, оплата по ссылке.</p><p class="res">→ Первые деньги и отзывы</p></div>
+      <div class="card"><div class="when">Январь</div><div class="what">Собираем систему</div><p>Бренд, фото, тексты, бот и мини-приложение, оплата, цепочка сообщений после бесплатного разбора.</p><p class="res">→ Система готова</p></div>
+      <div class="card"><div class="when">Февраль</div><div class="what">Запускаем автоворонку</div><p>Мини-приложение работает, контент выходит по плану. Большая часть продаж проходит через приложение, а ты больше времени тратишь на консультации.</p><p class="res">→ Первые продажи через приложение</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap">
+    <div class="sec-head"><span class="num" style="color:#EBCF9F">9</span><h2>Как мы работаем вместе</h2><p class="lead">Ты ничего не платишь за разработку. Я запускаю и веду систему, ты отвечаешь за экспертизу, а прибылью делимся. Доли обсудим при встрече.</p></div>
+    <div class="duo">
+      <div class="card" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)"><h3>Ты</h3><ul><li>Разборы, консультации, тексты про арканы</li><li>Reels, голосовые, кружки (сценарии от меня)</li><li>Общение с клиентами</li></ul></div>
+      <div class="card" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)"><h3>Я</h3><ul><li>Стратегия, воронка, мини-приложение и бот</li><li>Сценарии, рекомендации, помощь с монтажом</li><li>Оплата, автоматизация, аналитика</li></ul></div>
+    </div>
+    <div class="need">
+      <div class="card" style="background:#F3DDB4;color:#3B1830;border:0"><h3>Что нужно от тебя на старте</h3><ul><li>Несколько хороших фото</li><li>Имя или ник для бренда</li><li>3–5 разборов знакомых, чтобы появились первые отзывы</li><li>Оформить самозанятость</li></ul></div>
+      <div class="card" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)"><h3>Следующий шаг</h3><p style="margin-top:10px">Посмотри прототип, отметь, что нравится и что нет, и давай созвонимся. Обсудим имя, цены и доли и в ту же неделю запустим первые Reels.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <p>Цифры рынка взяты из открытых источников 2025–2026 годов, экономика — пример с допущениями. Продукты носят информационно-развлекательный характер и не являются медицинской, психологической или финансовой консультацией.</p>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stages=[
+  ['Reels и VK Клипы','Бесплатно','Видео по рубрикам и призыв «напиши ДЕНЬГИ в комментариях»',100,'#7A5A30'],
+  ['Мини-приложение: денежный код','Подарок','Бесплатный разбор за подписку на канал, плюс совместимость и энергия дня',88,'#7E5A3E'],
+  ['Полный разбор «Деньги и предназначение»','690 ₽','Денежный блок, канал дохода, план на 30 дней',74,'#6D3459'],
+  ['Прогноз на 2027','1 490 ₽','Сезонный продукт для декабря и января',62,'#5E2B4C'],
+  ['Личная консультация','6 000 ₽','90 минут онлайн и письменный план на год',50,'#4F2240'],
+  ['Курс «Деньги по матрице»','позже','Групповой курс, когда появятся отзывы и база',40,'#3A1830']];
+document.getElementById('funnel').innerHTML=stages.map(([t,p,d,w,c])=>`<div class="stage" style="background:${c};max-width:max(${w}%,320px)"><div><b>${esc(t)}</b><span>${esc(d)}</span></div><div class="price">${esc(p)}</div></div>`).join('');
+
+const shots=[['welcome','Приветствие','Твоё фото и обещание: денежный код за минуту'],['result','Денежный код','Настоящая матрица по дате рождения'],['locked','Закрытые блоки','Самое интересное открывается в полном разборе'],['energy','Энергия дня','Повод заходить каждый день'],['pair','Совместимость','Результатом делятся, так приходят новые люди'],['shop','Витрина','Открытые цены на все продукты'],['profile','Профиль','Разборы, запись и «пригласи подругу»']];
+const g=document.getElementById('gallery');
+g.innerHTML=shots.map(([f,t,d])=>`<figure class="shot" style="margin:0"><img src="img/${f}.png" alt="Экран: ${esc(t)}" loading="lazy"><p><b>${esc(t)}</b>${esc(d)}</p></figure>`).join('');
+const step=()=>g.querySelector('.shot').offsetWidth+18;
+document.getElementById('gPrev').onclick=()=>g.scrollBy({left:-step(),behavior:'smooth'});
+document.getElementById('gNext').onclick=()=>g.scrollBy({left:step(),behavior:'smooth'});
+g.tabIndex=0;g.addEventListener('keydown',e=>{if(e.key==='ArrowRight')g.scrollBy({left:step()});if(e.key==='ArrowLeft')g.scrollBy({left:-step()});});
+
+const rubrics=[
+  ['Код дня рождения','Новые люди',['«Родилась 8, 17 или 26 числа? Вот почему тебе сложно брать деньги за работу»','«Три даты рождения, которым нельзя работать „на дядю“»','«Число, которое говорит: тебе пора вести людей»']],
+  ['Деньги по матрице','Доверие к знаниям',['«Денежный канал в матрице: как найти за 30 секунд»','«5 признаков, что ты работаешь не в своей энергии»','«Денежный блок — не приговор»']],
+  ['Разбор подписчицы','Результат на примере',['«Оля, 34, бухгалтер. Матрица говорит о творчестве»','«Вышла из декрета и не знает, куда возвращаться»','«Почему у Кати деньги приходят только через людей»']],
+  ['Совместимость','Репосты',['«Совместимость звёздных пар по матрице»','«Отправь тому, с кем вы спорите о деньгах»','«Две энергии, которые вместе зарабатывают больше»']],
+  ['Личное','Чтобы тебя узнавали',['«Почему я пришла в нумерологию»','«Моя матрица: где я сама себе мешала»','«Ошибка на моей первой консультации»']]];
+document.getElementById('rubrics').innerHTML=rubrics.map(([t,goal,ex],i)=>`<div class="card"><h3>${i+1}. ${esc(t)}</h3><p class="goal">Задача: ${esc(goal)}</p><ul>${ex.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`).join('')+
+  `<div class="card rhythm"><h3>Ритм</h3><ul style="margin-top:10px"><li>Reels 4–5 раз в неделю</li><li>Сторис каждый день</li><li>Пост в Telegram каждый день</li><li>Эфир или разбор раз в неделю</li><li>В декабре — серия «Прогноз на 2027»</li></ul></div>`;
+
+const grid=[['Пн','Код дня рождения: «8, 17, 26 число»','Знакомство: кто я и о чём канал'],['Вт','—','Что такое денежный канал'],['Ср','5 признаков, что ты не в своей энергии','Опрос: деньги или смысл?'],['Чт','Совместимость звёздной пары','Разбор подписчицы'],['Пт','Почему я пришла в нумерологию','Анонс «Прогноза на 2027»'],['Сб','Рождённые в мае','Энергия выходных'],['Вс','—','Эфир: ответы на вопросы'],['Пн','Какой год тебя ждёт по дате рождения','Энергия 2027 года'],['Вт','—','Отзыв и предложение полного разбора'],['Ср','Денежный блок','Как работать с блоком'],['Чт','Разбор подписчицы (видео)','Кейс клиентки'],['Пт','Отправь тому, с кем спорите о деньгах','Свободные окна на консультацию'],['Сб','Моя матрица','Энергия выходных'],['Вс','—','Итоги недели, последний день прогноза до Нового года']];
+document.getElementById('grid').innerHTML=grid.map(([d,r,t],i)=>`<tr><td>${i<7?'Неделя 1':'Неделя 2'}, ${d}</td><td>${esc(r)}</td><td>${esc(t)}</td></tr>`).join('');
+
+const econ=[['Купили разбор за 690 ₽','5% · 50 человек',50*690],['Из купивших разбор взяли прогноз за 1 490 ₽','20% · 10 человек',10*1490],['Из купивших разбор пришли на консультацию за 6 000 ₽','15% · 8 человек',8*6000]];
+const max=Math.max(...econ.map(e=>e[2])),fmt=n=>n.toLocaleString('ru-RU')+' ₽';
+document.getElementById('econ').innerHTML=econ.map(([t,c,v])=>`<div class="bar"><div><b>${esc(t)}</b><br><span class="muted">${esc(c)}</span></div><div class="track"><div class="fill" style="width:${v/max*100}%"></div></div><div class="v">${fmt(v)}</div></div>`).join('');
+document.getElementById('econTotal').textContent='≈ '+fmt(econ.reduce((s,e)=>s+e[2],0));
+}
+</script>
